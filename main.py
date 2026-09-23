@@ -1,6 +1,7 @@
 import datetime as dt
 
 from src.einsatz import Einsatzauswertung
+from src.personal import Personalauswertung
 from src.utils import ordnerstruktur_erstellen
 
 if __name__ == "__main__":
@@ -20,3 +21,11 @@ if __name__ == "__main__":
     einsatzauswertung.uebersicht_boxplot()
     einsatzauswertung.uebersicht_kategorie_lineplot()
     einsatzauswertung.uebersicht_anzahl_lineplot()
+
+    personalauswertung = Personalauswertung(
+        datum_auswertung=dt.date(2026, 12, 31),
+        datum_befoerderung=dt.date(2027, 1, 1),
+        jahr_jahreshauptversammlung=2027,
+    )
+
+    personalauswertung.schreibe_personaldaten()
