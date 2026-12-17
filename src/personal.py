@@ -5,6 +5,11 @@ from functools import cached_property
 import polars as pl
 
 from src.logger import setup_logger
+from src.personalbestand import (
+    laufende_mitgliedschaften,
+    mitgliederzahlen,
+    personalbewegungen,
+)
 from src.settings import settings
 from src.utils import datum_jahreshauptversammlung
 from src.vorschlaege import ermittle_vorschlaege
@@ -72,9 +77,6 @@ class Personalauswertung:
             pl.col("FEUERnetz-ID").is_in(settings.feuernetz_id_ignore).not_()
         )
         self.expr_start_le_datum_auswertung = pl.col("Start").le(self.datum_auswertung)
-        self.expr_start_ge_erster_tag_jahr = pl.col("Start").ge(self.erster_tag_jahr)
-        self.expr_ende_le_datum_auswertung = pl.col("Ende").le(self.datum_auswertung)
-        self.expr_ende_ge_erster_tag_jahr = pl.col("Ende").ge(self.erster_tag_jahr)
 
     @cached_property
     def df_stammdaten(self):
@@ -115,6 +117,11 @@ class Personalauswertung:
 
     @cached_property
     def df_rollen(self):
+        """Mitgliedschaften, die bis zum Auswertungstag begonnen haben."""
+        return self.df_rollen_alle.filter(self.expr_start_le_datum_auswertung)
+
+    @cached_property
+    def df_rollen_alle(self):
         return (
             self.lese_rollen()
             .join(
@@ -123,7 +130,6 @@ class Personalauswertung:
                 how="left",
             )
             .filter(
-                self.expr_start_le_datum_auswertung,
                 pl.col("Rolle").is_in(settings.rollen_mitglieder),
                 pl.col("Einheit").is_in(settings.einheiten_ignore).not_(),
                 self.expr_ignore_feuernetz_ids,
@@ -171,89 +177,7 @@ class Personalauswertung:
 
     @cached_property
     def personalbewegung(self) -> pl.DataFrame:
-        return (
-            self.df_rollen.filter(
-                pl.col("Rolle").str.to_lowercase().str.contains("mitglied"),
-                # pl.col("Einheit").str.starts_with("Externe").not_(),
-            )
-            .sort(by="Start")
-            .with_columns(
-                pl.col("Einheit").shift().over("FEUERnetz-ID").alias("Einheit Prev"),
-                pl.col("Einheit").shift(-1).over("FEUERnetz-ID").alias("Einheit Folge"),
-            )
-            .with_columns(
-                pl.when(
-                    pl.col("Ende").is_null(),
-                    self.expr_start_ge_erster_tag_jahr,
-                    self.expr_start_le_datum_auswertung,
-                    pl.col("Einheit Prev").is_null(),
-                )
-                .then(pl.lit("Neuaufnahme"))
-                .when(
-                    self.expr_start_ge_erster_tag_jahr,
-                    self.expr_start_le_datum_auswertung,
-                    self.expr_ende_ge_erster_tag_jahr,
-                    self.expr_ende_le_datum_auswertung,
-                    pl.col("Einheit Prev").is_null(),
-                    pl.col("Einheit Folge").is_null(),
-                )
-                .then(pl.lit("Aufnahme und Austritt in einem Jahr"))
-                .when(
-                    self.expr_ende_ge_erster_tag_jahr,
-                    self.expr_ende_le_datum_auswertung,
-                    pl.col("Einheit Folge").is_null(),
-                )
-                .then(pl.lit("Ausgetreten"))
-                .when(
-                    self.expr_start_ge_erster_tag_jahr,
-                    self.expr_start_le_datum_auswertung,
-                    pl.col("Einheit Prev").str.starts_with("Unterstützungseinheit"),
-                )
-                .then(pl.lit("Unterstützungabteilung -> Einsatzabteilung"))
-                .when(
-                    self.expr_start_ge_erster_tag_jahr,
-                    self.expr_start_le_datum_auswertung,
-                    pl.col("Einheit Prev").str.starts_with("Jugend"),
-                )
-                .then(pl.lit("Jugendfeuerwehr -> Einsatzabteilung"))
-                .when(
-                    self.expr_start_ge_erster_tag_jahr,
-                    self.expr_start_le_datum_auswertung,
-                    pl.col("Einheit Prev").str.starts_with("Einheit"),
-                    pl.col("Einheit").str.starts_with("Unterstützungseinheit"),
-                )
-                .then(pl.lit("Einsatzabteilung -> Unterstützungseinheit"))
-                .when(
-                    self.expr_start_ge_erster_tag_jahr,
-                    self.expr_start_le_datum_auswertung,
-                    pl.col("Einheit Prev").str.starts_with("Kinderfeuerwehr"),
-                    pl.col("Einheit").str.starts_with("Jugendfeuerwehr"),
-                )
-                .then(pl.lit("Kinderfeuerwehr -> Jugendfeuerwehr"))
-                .when(
-                    self.expr_ende_ge_erster_tag_jahr,
-                    self.expr_ende_le_datum_auswertung,
-                    pl.col("Einheit Folge").str.starts_with("Ehrenabteilung"),
-                    pl.col("Einheit").str.starts_with("Einsatzabteilung"),
-                )
-                .then(pl.lit("Einsatzabteilung -> Ehrenabteilung"))
-                .when(
-                    self.expr_ende_ge_erster_tag_jahr,
-                    self.expr_ende_le_datum_auswertung,
-                    pl.col("Einheit Folge").str.starts_with("Ehrenabteilung"),
-                    pl.col("Einheit").str.starts_with("Unterstützungseinheit"),
-                )
-                .then(pl.lit("Unterstützungseinheit -> Ehrenabteilung"))
-                # .otherwise(pl.lit("Personalbewegung"))
-                .alias("Personalbewegung")
-            )
-            .filter(
-                pl.col("Personalbewegung").is_not_null(),
-            )
-            .select(
-                ["FEUERnetz-ID", "Personalbewegung", "Einheit Prev", "Einheit Folge"]
-            )
-        )
+        return personalbewegungen(self.df_rollen_alle, self.datum_auswertung.date())
 
     def qualifikationen_pivot(self) -> pl.DataFrame:
         return self.df_qualifikationen.pivot(
@@ -351,7 +275,7 @@ class Personalauswertung:
                 pl.when(pl.col("Einheit").str.len_chars().eq(0))
                 .then(None)
                 .when(pl.col("Alter").lt(6))
-                .then(pl.lit("> 6"))
+                .then(pl.lit("< 6"))
                 .when(pl.col("Alter").lt(10))
                 .then(pl.lit("6 - 9"))
                 .when(pl.col("Alter").lt(18))
@@ -419,23 +343,27 @@ class Personalauswertung:
         )
 
     def schreibe_personaldaten(self) -> None:
-        self.df_rollen.unique("FEUERnetz-ID", keep="first").group_by(
-            ["Ortsteil", "Abteilung"]
-        ).agg(pl.col("FEUERnetz-ID").count()).write_csv(
+        stichtag = self.datum_auswertung.strftime("%Y%m%d")
+        laufend = laufende_mitgliedschaften(
+            self.df_rollen, self.datum_auswertung.date()
+        )
+
+        mitgliederzahlen(
+            laufend.unique("FEUERnetz-ID", keep="first", maintain_order=True)
+        ).write_csv(
             os.path.join(
-                settings.ORDNER_AUSGABE,
-                f"personal_ges_uni_pivot_{self.datum_auswertung.strftime('%Y%m%d')}.csv",
+                settings.ORDNER_AUSGABE, f"personal_ges_uni_pivot_{stichtag}.csv"
             )
         )
 
-        self.df_rollen.group_by(["Ortsteil", "Abteilung"]).agg(
-            pl.col("FEUERnetz-ID").count()
-        ).write_csv(
-            os.path.join(
-                settings.ORDNER_AUSGABE,
-                f"personal_ges_pivot_{self.datum_auswertung.strftime('%Y%m%d')}.csv",
+        # Der Personalbericht liest die Datei ohne Stichtag im Namen.
+        for dateiname in (
+            f"personal_ges_pivot_{stichtag}.csv",
+            "personal_ges_pivot.csv",
+        ):
+            mitgliederzahlen(laufend).write_csv(
+                os.path.join(settings.ORDNER_AUSGABE, dateiname)
             )
-        )
 
         self.personalauswertung_inkl_befoerderung().write_csv(
             os.path.join(
