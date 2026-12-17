@@ -353,8 +353,9 @@ class Personalauswertung:
     def mitglieder_mit_merkmalen(self) -> pl.DataFrame:
         """Aktuelle Mitglieder mit den Merkmalen für die Grafiken.
 
-        Als tauglich gilt, wessen G26.3 am Auswertungstag noch gültig ist. Bei den
-        übrigen Qualifikationen bleibt das Ende wie bisher unberücksichtigt.
+        Atemschutz und CSA zählen nur ohne Enddatum. Beim Führerschein ist das
+        Enddatum der Termin der nächsten Kontrolle und bleibt unberücksichtigt.
+        Als tauglich gilt, wessen G26.3 am Auswertungstag noch gültig ist.
         """
 
         def inhaber(name: str, qualifikationen: list[str], *bedingungen) -> pl.Expr:
@@ -371,8 +372,16 @@ class Personalauswertung:
                 how="left",
             )
             .with_columns(
-                inhaber("Atemschutz", ["Atemschutztauglichkeit (AGT)"]),
-                inhaber("CSA", ["Träger von Chemikalienschutzanzügen (CSA)"]),
+                inhaber(
+                    "Atemschutz",
+                    ["Atemschutztauglichkeit (AGT)"],
+                    pl.col("Ende").is_null(),
+                ),
+                inhaber(
+                    "CSA",
+                    ["Träger von Chemikalienschutzanzügen (CSA)"],
+                    pl.col("Ende").is_null(),
+                ),
                 inhaber("Führerschein C", ["C", "CE"]),
                 pl.when(
                     inhaber(

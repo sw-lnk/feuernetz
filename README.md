@@ -97,7 +97,7 @@ In _main.py_ ist festgelegt, welche Auswertungen laufen.
 - grafik: Altersverteilung, Qualifikationen und Personalbewegungen
 - berichte/Personalauswertung.pdf: Personalbericht mit allen Grafiken
 
-Als tauglich gilt, wessen G26.3 am Auswertungstag noch gültig ist.
+Als tauglich gilt, wessen G26.3 am Auswertungstag noch gültig ist. Atemschutz und CSA zählen nur, wenn in FEUERnetz kein Enddatum hinterlegt ist. Beim Führerschein ist das Enddatum der Termin der nächsten Kontrolle und bleibt unberücksichtigt.
 
 ### Berichte
 Für die Berichte im PDF-Format werden [Typst](https://typst.app) und Ghostscript benötigt sowie das Logo als _0_logo-FW-HMM.png_ im input-Ordner.
