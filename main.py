@@ -56,3 +56,7 @@ if __name__ == "__main__":
 
         personalauswertung.schreibe_personaldaten()
         personalauswertung.schreibe_jahresbericht()
+
+        # Der Bericht bindet die Grafiken ein und kommt deshalb zuletzt.
+        personalauswertung.schreibe_grafiken()
+        personalauswertung.erstelle_bericht()
