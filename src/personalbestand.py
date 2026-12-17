@@ -18,7 +18,8 @@ def personalbewegungen(rollen: pl.DataFrame, auswertungstag: dt.date) -> pl.Data
 
     Ein Wechsel zählt in dem Jahr, in dem die neue Mitgliedschaft beginnt. Die
     Rollen müssen auch Mitgliedschaften enthalten, die nach dem Auswertungstag
-    beginnen. Sonst gilt ein Wechsel zum Jahreswechsel als Austritt.
+    beginnen. Sonst gilt ein Wechsel zum Jahreswechsel als Austritt. Einheit,
+    Abteilung und Ortsteil sind bei einem Wechsel die neuen.
     """
     jahresbeginn = dt.date(auswertungstag.year, 1, 1)
     start, ende = pl.col("Start").dt.date(), pl.col("Ende").dt.date()
@@ -57,7 +58,7 @@ def personalbewegungen(rollen: pl.DataFrame, auswertungstag: dt.date) -> pl.Data
             .alias("Personalbewegung")
         )
         .filter(pl.col("Personalbewegung").is_not_null())
-        .select(BEWEGUNG_SPALTEN)
+        .select(*BEWEGUNG_SPALTEN, "Einheit", "Abteilung", "Ortsteil")
     )
 
 

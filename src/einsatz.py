@@ -2,12 +2,12 @@ import datetime as dt
 import json
 import os
 import pathlib
-import subprocess
 
 import polars as pl
 import seaborn as sns
 from matplotlib import pyplot as plt
 
+from src.berichte import erstelle_bericht
 from src.logger import setup_logger
 from src.settings import settings
 
@@ -209,16 +209,6 @@ class Einsatzauswertung:
 
     def erstelle_berichte(self) -> None:
         """Erstelle Berichte zur Einsatzauswertung."""
-        # reports = [
-        #     "einsatzauswertung",
-        #     "einsatzauswertung_le1",
-        #     "einsatzauswertung_le2",
-        #     "einsatzauswertung_le3",
-        #     "einsatzauswertung_le4",
-        #     "einsatzauswertung_le5",
-        #     "einsatzauswertung_le6",
-        # ]
-
         reports = [
             file.stem
             for file in pathlib.Path(settings.ORDNER_REPORT).iterdir()
@@ -226,52 +216,9 @@ class Einsatzauswertung:
             and file.suffix == ".typ"
             and file.name.startswith("einsatzauswertung")
         ]
-        print(reports)
-
         # TODO: Fortschrittsbalken anzeigen.
         for report in reports:
-            try:
-                subprocess.run(
-                    [
-                        "typst",
-                        "compile",
-                        "--root",
-                        ".",
-                        os.path.join(settings.ORDNER_REPORT, report + ".typ"),
-                        os.path.join(
-                            settings.ORDNER_AUSGABE,
-                            settings.ORDNER_REPORT,
-                            report + ".pdf",
-                        ),
-                    ],
-                    check=True,
-                )
-
-                subprocess.run(
-                    [
-                        "gs",
-                        "-sDEVICE=pdfwrite",
-                        "-dPDFSETTINGS=/ebook",
-                        "-dNOPAUSE",
-                        "-dQUIET",
-                        "-dBATCH",
-                        f"-sOutputFile={os.path.join(settings.ORDNER_AUSGABE, settings.ORDNER_REPORT, report.capitalize() + '.pdf')}",
-                        os.path.join(
-                            settings.ORDNER_AUSGABE,
-                            settings.ORDNER_REPORT,
-                            report + ".pdf",
-                        ),
-                    ],
-                    check=True,
-                )
-
-                os.unlink(
-                    os.path.join(
-                        settings.ORDNER_AUSGABE, settings.ORDNER_REPORT, report + ".pdf"
-                    )
-                )
-            except Exception:
-                logger.exception(f"Bericht {report} nicht erstellt.")
+            erstelle_bericht(report)
 
     def boxplot_fahrzeuge(
         self, einheiten: list[str] | None = None, privat_fzg: bool = False

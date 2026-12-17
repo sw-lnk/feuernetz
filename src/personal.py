@@ -1,14 +1,22 @@
 import datetime as dt
 import os
 from functools import cached_property
+from pathlib import Path
 
 import polars as pl
 
+from src.berichte import erstelle_bericht
 from src.logger import setup_logger
 from src.personalbestand import (
+    BEWEGUNG_SPALTEN,
     laufende_mitgliedschaften,
     mitgliederzahlen,
     personalbewegungen,
+)
+from src.personalgrafik import (
+    grafiken_mitglieder,
+    grafiken_personalbewegung,
+    grafiken_qualifikationen,
 )
 from src.settings import settings
 from src.utils import datum_jahreshauptversammlung
@@ -216,7 +224,7 @@ class Personalauswertung:
                 how="left",
             )
             .join(
-                self.personalbewegung,
+                self.personalbewegung.select(BEWEGUNG_SPALTEN),
                 on="FEUERnetz-ID",
                 how="left",
             )
@@ -341,6 +349,71 @@ class Personalauswertung:
             on=["FEUERnetz-ID", "Vorname", "Nachname"],
             how="left",
         )
+
+    def mitglieder_mit_merkmalen(self) -> pl.DataFrame:
+        """Aktuelle Mitglieder mit den Merkmalen für die Grafiken.
+
+        Atemschutz und CSA zählen nur ohne Enddatum. Beim Führerschein ist das
+        Enddatum der Termin der nächsten Kontrolle und bleibt unberücksichtigt.
+        Als tauglich gilt, wessen G26.3 am Auswertungstag noch gültig ist.
+        """
+
+        def inhaber(name: str, qualifikationen: list[str], *bedingungen) -> pl.Expr:
+            ids = self.df_qualifikationen.filter(
+                pl.col("Qualifikation").is_in(qualifikationen), *bedingungen
+            )["FEUERnetz-ID"].unique()
+            return pl.col("FEUERnetz-ID").is_in(ids.to_list()).alias(name)
+
+        return (
+            self.personalauswertung.filter(pl.col("Rolle").is_not_null())
+            .join(
+                self.vorschlaege.select("FEUERnetz-ID", "Ortsteil"),
+                on="FEUERnetz-ID",
+                how="left",
+            )
+            .with_columns(
+                inhaber(
+                    "Atemschutz",
+                    ["Atemschutztauglichkeit (AGT)"],
+                    pl.col("Ende").is_null(),
+                ),
+                inhaber(
+                    "CSA",
+                    ["Träger von Chemikalienschutzanzügen (CSA)"],
+                    pl.col("Ende").is_null(),
+                ),
+                inhaber("Führerschein C", ["C", "CE"]),
+                pl.when(
+                    inhaber(
+                        "G26.3",
+                        ["G26.3"],
+                        pl.col("Ende").dt.date() >= self.datum_auswertung.date(),
+                    )
+                )
+                .then(pl.lit("tauglich"))
+                .otherwise(pl.lit("nicht tauglich"))
+                .alias("Tauglichkeit"),
+            )
+        )
+
+    def schreibe_grafiken(self) -> None:
+        """Schreibe die Grafiken für den Personalbericht."""
+        ordner = Path(settings.ORDNER_AUSGABE, settings.ORDNER_AUSGABE_GRAFIK)
+        mitglieder = self.mitglieder_mit_merkmalen()
+        grafiken_mitglieder(mitglieder, ordner)
+        grafiken_qualifikationen(mitglieder, ordner)
+        grafiken_personalbewegung(
+            self.personalbewegung.join(
+                self.personalauswertung.select("FEUERnetz-ID", "Geschlecht").unique(),
+                on="FEUERnetz-ID",
+                how="left",
+            ),
+            ordner,
+        )
+
+    def erstelle_bericht(self) -> None:
+        """Erstelle den Personalbericht. Er bindet die Grafiken ein."""
+        erstelle_bericht("personalauswertung")
 
     def schreibe_personaldaten(self) -> None:
         stichtag = self.datum_auswertung.strftime("%Y%m%d")
