@@ -42,3 +42,7 @@ def datum_jahreshauptversammlung(jahr: int) -> dt.datetime:
     offset = (last_day.weekday() - 5) % 7
 
     return last_day - dt.timedelta(days=offset)
+
+
+if __name__ == "__main__":
+    ordnerstruktur_erstellen()

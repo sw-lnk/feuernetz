@@ -53,3 +53,4 @@ if __name__ == "__main__":
         )
 
         personalauswertung.schreibe_personaldaten()
+        personalauswertung.schreibe_jahresbericht()
