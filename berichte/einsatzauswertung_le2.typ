@@ -16,7 +16,7 @@
 )[
 
 = Statuszeiten LE Dingden
-#status_image("../output/grafik/Statuszeiten_HMM.2.png")
+#status_image("../output/grafik/statuszeiten_HMM.2.png")
 
 #set page(flipped: true)
 = Einsatzübersicht

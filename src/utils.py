@@ -22,16 +22,15 @@ tage_je_monat = {
 
 def ordnerstruktur_erstellen() -> None:
     """Ordnerstrukturen anlegen"""
-    os.makedirs(settings.ORDNER_EINGABE, exist_ok=True)
-    os.makedirs(settings.ORDNER_AUSGABE, exist_ok=True)
-    os.makedirs(
+    ordner_list = [
+        settings.ORDNER_EINGABE,
+        settings.ORDNER_AUSGABE,
         os.path.join(settings.ORDNER_AUSGABE, settings.ORDNER_AUSGABE_GRAFIK),
-        exist_ok=True,
-    )
-    os.makedirs(
         os.path.join(settings.ORDNER_AUSGABE, settings.ORDNER_JAHRESBERICHT),
-        exist_ok=True,
-    )
+        os.path.join(settings.ORDNER_AUSGABE, settings.ORDNER_REPORT),
+    ]
+    for ordner in ordner_list:
+        os.makedirs(ordner, exist_ok=True)
 
 
 def datum_jahreshauptversammlung(jahr: int) -> dt.datetime:

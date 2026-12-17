@@ -228,6 +228,8 @@ class Einsatzauswertung:
         ]
         print(reports)
 
+        # TODO: Fortschrittsbalken anzeigen.
+        # TODO: PDF-Erstellung prüfen
         for report in reports[:1]:
             try:
                 subprocess.run(
@@ -404,7 +406,7 @@ class Einsatzauswertung:
         if kennung:
             datei_name_list.append(kennung)
         if ortsteil is not None:
-            datei_name_list.append(*ortsteil)
+            datei_name_list += ortsteil
 
         datei_name = "_".join(datei_name_list)
 

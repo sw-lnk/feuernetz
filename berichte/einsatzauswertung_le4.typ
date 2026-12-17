@@ -16,7 +16,7 @@
 )[
 
 = Statuszeiten LE Loikum
-#status_image("../output/grafik/Statuszeiten_HMM.4.png")
+#status_image("../output/grafik/statuszeiten_HMM.4.png")
 
 #set page(flipped: true)
 = Einsatzübersicht

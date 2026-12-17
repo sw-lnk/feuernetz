@@ -16,8 +16,8 @@
 )[
 
 = Statuszeiten LE Brünen
-#status_image("../output/grafik/Statuszeiten_HMM.3.png")
-#status_image("../output/grafik/Statuszeiten_ELW_Brünen.png")
+#status_image("../output/grafik/statuszeiten_HMM.3.png")
+#status_image("../output/grafik/statuszeiten_ELW_Brünen.png")
 
 #set page(flipped: true)
 = Einsatzübersicht

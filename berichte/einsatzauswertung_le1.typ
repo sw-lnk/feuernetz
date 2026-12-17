@@ -16,10 +16,10 @@
 )[
 
 = Statuszeiten LE Hamminkeln
-#status_image("../output/grafik/Statuszeiten_HMM.1.png")
-#status_image("../output/grafik/Statuszeiten_DLK_Hamminkeln.png")
-#status_image("../output/grafik/Statuszeiten_RW_Hamminkeln.png")
-#status_image("../output/grafik/Statuszeiten_GW-L2_Hamminkeln.png")
+#status_image("../output/grafik/statuszeiten_HMM.1.png")
+#status_image("../output/grafik/statuszeiten_DLK_Hamminkeln.png")
+#status_image("../output/grafik/statuszeiten_RW_Hamminkeln.png")
+#status_image("../output/grafik/statuszeiten_GW-L2_Hamminkeln.png")
 
 #set page(flipped: true)
 = Einsatzübersicht

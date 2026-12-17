@@ -16,7 +16,7 @@
 )[
 
 = Statuszeiten LE Mehrhoog
-#status_image("../output/grafik/Statuszeiten_HMM.6.png")
+#status_image("../output/grafik/statuszeiten_HMM.6.png")
 
 #set page(flipped: true)
 = Einsatzübersicht
