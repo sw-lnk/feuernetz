@@ -36,9 +36,9 @@ class Einsatzauswertung:
             "datum_auswertung_start": self.datum_auswertung_start.strftime(
                 settings.DATUM_FORMAT_TMJ
             ),
-            "datum_auswertung_ende": (
-                self.datum_auswertung_ende - dt.timedelta(days=1)
-            ).strftime(settings.DATUM_FORMAT_TMJ),
+            "datum_auswertung_ende": self.datum_auswertung_ende.strftime(
+                settings.DATUM_FORMAT_TMJ
+            ),
         }
 
         # Save dictionary to JSON file with indentation and sorted keys
@@ -65,7 +65,7 @@ class Einsatzauswertung:
 
         df = df.filter(
             pl.col("Beginn").ge(self.datum_auswertung_start),
-            pl.col("Beginn").lt(self.datum_auswertung_ende),
+            pl.col("Beginn").dt.date().le(self.datum_auswertung_ende),
         )
 
         return df
@@ -103,7 +103,7 @@ class Einsatzauswertung:
 
         df = df.filter(
             pl.col("Beginn").ge(self.datum_auswertung_start),
-            pl.col("Beginn").lt(self.datum_auswertung_ende),
+            pl.col("Beginn").dt.date().le(self.datum_auswertung_ende),
         )
 
         df = df.with_columns(
@@ -229,8 +229,7 @@ class Einsatzauswertung:
         print(reports)
 
         # TODO: Fortschrittsbalken anzeigen.
-        # TODO: PDF-Erstellung prüfen
-        for report in reports[:1]:
+        for report in reports:
             try:
                 subprocess.run(
                     [
@@ -245,7 +244,7 @@ class Einsatzauswertung:
                             report + ".pdf",
                         ),
                     ],
-                    check=False,
+                    check=True,
                 )
 
                 subprocess.run(
@@ -255,7 +254,7 @@ class Einsatzauswertung:
                         "-dPDFSETTINGS=/ebook",
                         "-dNOPAUSE",
                         "-dQUIET",
-                        "-settingsATCH",
+                        "-dBATCH",
                         f"-sOutputFile={os.path.join(settings.ORDNER_AUSGABE, settings.ORDNER_REPORT, report.capitalize() + '.pdf')}",
                         os.path.join(
                             settings.ORDNER_AUSGABE,
@@ -263,7 +262,7 @@ class Einsatzauswertung:
                             report + ".pdf",
                         ),
                     ],
-                    check=False,
+                    check=True,
                 )
 
                 os.unlink(
@@ -356,7 +355,7 @@ class Einsatzauswertung:
 
         sns.boxplot(
             ax=axes[0],
-            data=df_fzg,
+            data=df_fzg.to_pandas(),
             x="Fahrzeug",
             y="Diff. Alarm-S3 Min.",
             hue="Stammeinheit" if ortsteil else None,
@@ -365,7 +364,7 @@ class Einsatzauswertung:
 
         sns.boxplot(
             ax=axes[1],
-            data=df_fzg,
+            data=df_fzg.to_pandas(),
             x="Fahrzeug",
             y="Diff. S3-S4 Min.",
             hue="Stammeinheit" if ortsteil else None,
@@ -374,7 +373,7 @@ class Einsatzauswertung:
 
         sns.boxplot(
             ax=axes[2],
-            data=df_fzg,
+            data=df_fzg.to_pandas(),
             x="Fahrzeug",
             y="Gesamtdauer",
             # showfliers=False,
@@ -439,9 +438,9 @@ class Einsatzauswertung:
         if jahre:
             df = df.filter(pl.col("Jahr").is_in(jahre))
 
-        sns.countplot(data=df, x="Kategorie", hue="Jahr", palette="tab10").set_ylabel(
-            "Anzahl"
-        )
+        sns.countplot(
+            data=df.to_pandas(), x="Kategorie", hue="Jahr", palette="tab10"
+        ).set_ylabel("Anzahl")
         plt.tight_layout()
         plt.savefig(
             os.path.join(
@@ -464,7 +463,7 @@ class Einsatzauswertung:
             .select(["Monat_", "Jahr", "Kategorie", "Anzahl"])
         )
         sns.lineplot(
-            data=plot_df,
+            data=plot_df.to_pandas(),
             style="Jahr",
             style_order=jahre,
             hue="Kategorie",
@@ -494,7 +493,11 @@ class Einsatzauswertung:
         )
 
         sns.lineplot(
-            data=plot_df, style="Jahr", style_order=jahre, x="Monat_", y="Anzahl"
+            data=plot_df.to_pandas(),
+            style="Jahr",
+            style_order=jahre,
+            x="Monat_",
+            y="Anzahl",
         ).set_xlabel(None)
         plt.tight_layout()
         plt.savefig(

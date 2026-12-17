@@ -7,7 +7,7 @@ from src.utils import ordnerstruktur_erstellen
 if __name__ == "__main__":
     ordnerstruktur_erstellen()
 
-    if False:
+    if True:
         einsatzauswertung = Einsatzauswertung(
             datum_auswertung_start=dt.date(2026, 1, 1),
             datum_auswertung_ende=dt.date(2026, 12, 31),
@@ -30,7 +30,6 @@ if __name__ == "__main__":
         einsatzauswertung.schreibe_einsatz_details_csv()
         einsatzauswertung.schreibe_datum_auswertung()
         einsatzauswertung.schreibe_daten_bericht()
-        einsatzauswertung.erstelle_berichte()
 
         for einheit in einheit_ortsteil:
             einsatzauswertung.ausrueckezeiten_fahrzeug(kennung=einheit)
@@ -45,7 +44,10 @@ if __name__ == "__main__":
         einsatzauswertung.uebersicht_kategorie_lineplot()
         einsatzauswertung.uebersicht_anzahl_lineplot()
 
-    else:
+        # Die Berichte binden die Grafiken ein und kommen deshalb zuletzt.
+        einsatzauswertung.erstelle_berichte()
+
+    if True:
         personalauswertung = Personalauswertung(
             datum_auswertung=dt.date(2026, 12, 31),
             datum_befoerderung=dt.date(2027, 1, 1),
