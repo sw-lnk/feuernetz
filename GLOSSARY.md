@@ -1,0 +1,48 @@
+# FEUERnetz-Auswertung
+
+Auswertung der Personal-, Einsatz- und Wasserentnahmedaten der Feuerwehr Hamminkeln aus FEUERnetz. Die Ergebnisse gehen als Berichte an die Wehrleitung.
+
+## Sprache
+
+### Organisation
+
+**Löscheinheit (LE)**:
+Die operative Einheit eines Ortsteils, z. B. LE Dingden.
+_Vermeiden_: Einheit, HMM.2 (Funkkennung)
+
+**Abteilung**:
+Die Art der Zugehörigkeit eines Mitglieds, z. B. Einsatzabteilung, Unterstützungseinheit, Ehrenabteilung, Jugendfeuerwehr oder Kinderfeuerwehr.
+_Vermeiden_: Einheit
+
+**Einheit**:
+Die Bezeichnung aus FEUERnetz, die Abteilung und Ortsteil zusammenfasst, z. B. "Jugendfeuerwehr Dingden". Nur für diese Originalangabe verwenden.
+_Vermeiden_: Einheit als Kurzform für Löscheinheit oder Abteilung
+
+### Beförderungen und Ehrungen
+
+**Beförderungsvorschlag**:
+Der Dienstgrad, für den ein Mitglied nach den Regeln in Frage kommt. Die Entscheidung trifft die Wehrleitung.
+_Vermeiden_: Beförderung (nur für die tatsächlich ausgesprochene)
+
+**Ehrungsvorschlag**:
+Eine Ehrung des Landes oder des Verbands, für die ein Mitglied nach den Regeln in Frage kommt. Die Entscheidung trifft die Wehrleitung.
+_Vermeiden_: Ehrung (nur für die tatsächlich verliehene)
+
+### Dienstzeit
+
+**Dienstzeit**:
+Die Zeit als Mitglied der Feuerwehr bis zum Auswertungstag. Jeder Tag zählt nur einmal, auch bei mehreren gleichzeitigen Mitgliedschaften; Unterbrechungen zählen nicht. Zeiten in der Ehrenabteilung und in externen Feuerwehren zählen mit, Zeiten als Zweitmitglied nicht.
+
+**Aktiver Dienst**:
+Der Teil der Dienstzeit vom 10. Geburtstag bis zum Tag vor dem 67. Geburtstag, ohne Zeiten in der Ehrenabteilung.
+
+### Stichtage
+
+**Auswertungstag**:
+Der Tag, auf den sich Personalstand, aktueller Dienstgrad und Ehrungsvorschläge beziehen, üblicherweise der 31. Dezember.
+
+**Beförderungsdatum**:
+Der Tag, zu dem Lehrgänge und Zeit im Dienstgrad für einen Beförderungsvorschlag erfüllt sein müssen, üblicherweise der 1. Januar nach dem Auswertungstag.
+
+**Jahreshauptversammlung (JHV)**:
+Die jährliche Versammlung, üblicherweise am letzten Samstag im Januar. Bis zu diesem Tag müssen die sechs Monate Mitgliedschaft vor der Beförderung zum Feuerwehrmann oder zur Feuerwehrfrau erreicht sein.

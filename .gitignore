@@ -1,4 +1,5 @@
 # Privat Data
+logging/
 input/
 output/
 .env

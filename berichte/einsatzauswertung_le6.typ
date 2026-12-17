@@ -9,17 +9,16 @@
 
 #report(
   doc-title: "Einsatzauswertung",
-  subtitle: "LE Brünen",
+  subtitle: "LE Mehrhoog",
   author: "Feuerwehr Hamminkeln",
   logo: image("../input/0_logo-FW-HMM.png", width: 85%),
   contact: contact
 )[
 
-= Statuszeiten LE Brünen
-#status_image("../output/grafik/Statuszeiten_HMM.3.png")
-#status_image("../output/grafik/Statuszeiten_ELW_Brünen.png")
+= Statuszeiten LE Mehrhoog
+#status_image("../output/grafik/statuszeiten_HMM.6.png")
 
 #set page(flipped: true)
 = Einsatzübersicht
-#data_table("../output/statuszeiten_HMM_3.csv")
+#data_table("../output/statuszeiten_HMM_6.csv")
 ]

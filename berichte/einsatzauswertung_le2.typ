@@ -9,16 +9,16 @@
 
 #report(
   doc-title: "Einsatzauswertung",
-  subtitle: "LE Mehrhoog",
+  subtitle: "LE Dingden",
   author: "Feuerwehr Hamminkeln",
   logo: image("../input/0_logo-FW-HMM.png", width: 85%),
   contact: contact
 )[
 
-= Statuszeiten LE Mehrhoog
-#status_image("../output/grafik/Statuszeiten_HMM.6.png")
+= Statuszeiten LE Dingden
+#status_image("../output/grafik/statuszeiten_HMM.2.png")
 
 #set page(flipped: true)
 = Einsatzübersicht
-#data_table("../output/statuszeiten_HMM_6.csv")
+#data_table("../output/statuszeiten_HMM_2.csv")
 ]

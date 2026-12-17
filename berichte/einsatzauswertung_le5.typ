@@ -16,7 +16,7 @@
 )[
 
 = Statuszeiten LE Wertherbruch
-#status_image("../output/grafik/Statuszeiten_HMM.5.png")
+#status_image("../output/grafik/statuszeiten_HMM.5.png")
 
 #set page(flipped: true)
 = Einsatzübersicht

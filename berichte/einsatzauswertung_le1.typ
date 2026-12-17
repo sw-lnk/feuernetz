@@ -9,16 +9,19 @@
 
 #report(
   doc-title: "Einsatzauswertung",
-  subtitle: "LE Loikum",
+  subtitle: "LE Hamminkeln",
   author: "Feuerwehr Hamminkeln",
   logo: image("../input/0_logo-FW-HMM.png", width: 85%),
   contact: contact
 )[
 
-= Statuszeiten LE Loikum
-#status_image("../output/grafik/Statuszeiten_HMM.4.png")
+= Statuszeiten LE Hamminkeln
+#status_image("../output/grafik/statuszeiten_HMM.1.png")
+#status_image("../output/grafik/statuszeiten_DLK_Hamminkeln.png")
+#status_image("../output/grafik/statuszeiten_RW_Hamminkeln.png")
+#status_image("../output/grafik/statuszeiten_GW-L2_Hamminkeln.png")
 
 #set page(flipped: true)
 = Einsatzübersicht
-#data_table("../output/statuszeiten_HMM_4.csv")
+#data_table("../output/statuszeiten_HMM_1.csv")
 ]
