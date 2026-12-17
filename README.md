@@ -56,6 +56,14 @@ Die nachfolgenden Daten werden aus FEUERnetz als Eingabe für die weiteren Auswe
 6. als Excel exportieren
 7. Erzeugte Datei als _Personal - Beförderungshistorie.xlsx_ im input-Ordner speichern
 
+#### Wasserentnahmestellen
+1. Verwaltungsmodul
+2. Material
+3. Materialkategorie: Wasserentnahmestellen
+4. Suche ausführen
+5. Exportieren
+6. Erzeugte Datei als _Wasserentnahmestellen.csv_ im input-Ordner speichern. Mehrere Exporte sind möglich, z.B. _Wasserentnahmestellen_LE1.csv_.
+
 ## Auswertung konfigurieren
 Die Vorgaben stehen mit ihren Standardwerten in _src/settings.py_. Abweichende Werte können in einer Datei _.env_ im Projektordner oder als Umgebungsvariable gesetzt werden. Listen werden als JSON angegeben:
 ```
@@ -69,6 +77,7 @@ Wichtige Vorgaben:
 - einheiten_ignore: Einheiten, die nicht ausgewertet werden
 - ehrungen_verband: Jahre für eine Ehrung vom Feuerwehrverband
 - ehrungen_land: Jahre für eine Ehrung vom Land
+- kommune_name und amtlicher_gemeindeschluessel: Kommune, deren Grenze die Karte der Wasserentnahmestellen zeigt
 
 Die Regeln für Beförderungs- und Ehrungsvorschläge stehen in _src/vorschlaege.py_, die verwendeten Begriffe in _GLOSSARY.md_.
 
@@ -97,6 +106,19 @@ In _main.py_ ist festgelegt, welche Auswertungen laufen.
 
 ### Einsatzauswertung
 Für die Berichte im PDF-Format werden [Typst](https://typst.app) und Ghostscript benötigt sowie das Logo als _0_logo-FW-HMM.png_ im input-Ordner.
+
+### Karte der Wasserentnahmestellen
+- wasserentnahmestellen.html: Karte mit einer Ebene je Materialtyp, zum Öffnen im Browser. Für Kartenbild und Symbole wird eine Internetverbindung benötigt.
+
+Schwarze Symbole kennzeichnen Stellen außer Betrieb. Sie liegen in einer eigenen Ebene, die zunächst ausgeblendet ist. Mit ```schreibe_karte(ausser_betrieb_anzeigen=False)``` fehlen sie ganz, z.B. für den Einsatzdienst.
+
+Optional im input-Ordner:
+- gemeinden_simplify20.geojson: Verwaltungsgrenzen vom [OpenDataLab](https://opendatalab.de/projects/geojson-utilities/) in der Genauigkeit _20 - mittlere Vereinfachung und Genauigkeit_
+- poi.csv: weitere Orte wie Feuerwehrhäuser, Kodierung _iso-8859-1_. Icons stehen auf [fontawesome.com](https://fontawesome.com/search?f=classic&s=solid&ic=free&o=r).
+```
+Typ;Benennung;Breitengrad;Längengrad;Icon;Farbe
+Feuerwehrhaus;Feuerwehrhaus Hamminkeln;51.73816;6.59218;warehouse;red
+```
 
 ## Tests
 ```

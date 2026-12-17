@@ -5,6 +5,7 @@ description = "Erweiterte Auswertung der Daten aus FEUERnetz"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "folium>=0.20.0",
     "polars[excel]>=1.43.2",
     "pyarrow>=25.0.1",
     "pydantic-settings>=2.15.0",

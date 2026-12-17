@@ -3,6 +3,7 @@ import datetime as dt
 from src.einsatz import Einsatzauswertung
 from src.personal import Personalauswertung
 from src.utils import ordnerstruktur_erstellen
+from src.wasserentnahme import schreibe_karte
 
 if __name__ == "__main__":
     ordnerstruktur_erstellen()
@@ -46,6 +47,9 @@ if __name__ == "__main__":
 
         # Die Berichte binden die Grafiken ein und kommen deshalb zuletzt.
         einsatzauswertung.erstelle_berichte()
+
+    if True:
+        schreibe_karte()
 
     if True:
         personalauswertung = Personalauswertung(
