@@ -89,14 +89,23 @@ Die Regeln für Beförderungs- und Ehrungsvorschläge stehen in _src/vorschlaege
 1. Ordner anlegen: ```python3 -m src.utils```
 1. Exporte aus FEUERnetz im input-Ordner speichern
 1. Auswertungszeitraum und Stichtage in _main.py_ anpassen
-1. Auswertung starten: ```python3 main.py```
+1. Auswertung starten: ```uv run main.py```
 
 **Achtung:** Vorhandene Dateien im output-Ordner werden überschrieben. Mit einem eigenen Ordner bleibt der alte Stand erhalten:
-```ORDNER_AUSGABE=output/neu python3 main.py```
+```ORDNER_AUSGABE=output/neu uv run main.py```
 
 Die PDF-Berichte lesen ihre Daten immer aus dem Ordner _output_. Für sie ist ein eigener Ordner daher nicht geeignet.
 
-In _main.py_ ist festgelegt, welche Auswertungen laufen.
+Ohne Zusatz laufen alle Auswertungen. Mit einem oder mehreren Namen laufen nur diese:
+```
+uv run main.py personal
+uv run main.py einsatz karte
+```
+- einsatz: Einsatzauswertung mit Berichten
+- karte: Karte der Wasserentnahmestellen
+- personal: Personalauswertung mit Vorschlägen und Bericht
+
+Eine Übersicht zeigt ```uv run main.py --help```.
 
 ### Personalauswertung
 - personal_JJJJMMTT.csv: Personaldaten mit Dienstzeit und Vorschlägen
