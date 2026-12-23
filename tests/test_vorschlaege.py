@@ -5,7 +5,7 @@ import datetime as dt
 import polars as pl
 import pytest
 
-from src.vorschlaege import ermittle_vorschlaege
+from src.vorschlaege import ermittle_vorschlaege, plus_jahre
 
 AUSWERTUNGSTAG = dt.date(2026, 12, 31)
 BEFOERDERUNGSDATUM = dt.date(2027, 1, 1)
@@ -80,7 +80,8 @@ def vorschlag(
 
 
 def vor_jahren(jahre: int, tage_zu_spaet: int = 0) -> dt.date:
-    return dt.date(2027 - jahre, 1, 1) + dt.timedelta(days=tage_zu_spaet)
+    """Ernennung, mit der die Wartezeit genau zur JHV erfüllt ist."""
+    return plus_jahre(JHV, -jahre) + dt.timedelta(days=tage_zu_spaet)
 
 
 # --- Beförderungen mit Wartezeit -------------------------------------------
@@ -106,6 +107,48 @@ def test_wartezeit(mann, frau, jahre, lehrgaenge, erwartet):
         )
         assert erfuellt["Beförderung"] == erwartet
         assert zu_frueh["Beförderung"] is None
+
+
+def test_ernennung_auf_der_jhv_vor_fuenf_jahren():
+    """Fünf Jahre nach einer JHV ist die Wartezeit zur nächsten JHV erfüllt."""
+    ergebnis = vorschlag(dienstgrad=("Oberbrandmeister", dt.date(2022, 1, 28)))
+    assert ergebnis["Beförderung"] == "HBM"
+    assert ergebnis["Beförderungs Datum"] == dt.datetime(2027, 1, 28)
+
+
+@pytest.mark.parametrize("mann, frau, jahre, lehrgaenge, erwartet", WARTEZEITEN)
+def test_datum_bei_wartezeit(mann, frau, jahre, lehrgaenge, erwartet):
+    """1. Januar, oder das spätere Ende der Wartezeit bis zur JHV.
+
+    Beim BM gilt das Ende des Lehrgangs, oder das spätere Ende der Wartezeit.
+    """
+    for ernennung, datum in (
+        (vor_jahren(jahre, -60), BEFOERDERUNGSDATUM),
+        (vor_jahren(jahre, -10), JHV - dt.timedelta(days=10)),
+        (vor_jahren(jahre), JHV),
+    ):
+        if erwartet == "BM":
+            # Lehrgang lange vor der Wartezeit: Ende der Wartezeit
+            datum = plus_jahre(ernennung, jahre)
+        ergebnis = vorschlag(dienstgrad=(mann, ernennung), lehrgaenge=lehrgaenge)
+        assert ergebnis["Beförderung"] == erwartet
+        assert ergebnis["Beförderungs Datum"].date() == datum
+
+
+@pytest.mark.parametrize(
+    "beginn, datum",
+    [
+        (dt.date(2025, 6, 1), dt.date(2025, 12, 1)),
+        (dt.date(2026, 7, 10), dt.date(2027, 1, 10)),
+        (dt.date(2026, 7, 30), dt.date(2027, 1, 30)),
+    ],
+)
+def test_datum_nach_sechs_monaten(beginn, datum):
+    ergebnis = vorschlag(
+        [(EINSATZ, beginn, None)], dienstgrad=("Feuerwehrmann-Anwärter", beginn)
+    )
+    assert ergebnis["Beförderung"] == "FFr / FM"
+    assert ergebnis["Beförderungs Datum"].date() == datum
 
 
 def test_brandmeister_wird_nach_fuenf_jahren_obm_und_nicht_hbm():
@@ -134,8 +177,20 @@ def test_lehrgang(dienstgrad, lehrgaenge, erwartet):
     rang = (dienstgrad, GESTERN)
     assert vorschlag(dienstgrad=rang, lehrgaenge=lehrgaenge)["Beförderung"] == erwartet
     assert vorschlag(dienstgrad=rang)["Beförderung"] is None
-    zu_spaet = {name: dt.date(2027, 1, 2) for name in lehrgaenge}
+    zu_spaet = {name: JHV + dt.timedelta(days=1) for name in lehrgaenge}
     assert vorschlag(dienstgrad=rang, lehrgaenge=zu_spaet)["Beförderung"] is None
+
+
+@pytest.mark.parametrize("dienstgrad, lehrgaenge, erwartet", LEHRGAENGE)
+def test_lehrgang_bis_zur_jhv(dienstgrad, lehrgaenge, erwartet):
+    """Das Datum liegt dann nicht vor dem Ende des Lehrgangs."""
+    for ende in (dt.date(2027, 1, 15), JHV):
+        ergebnis = vorschlag(
+            dienstgrad=(dienstgrad, GESTERN),
+            lehrgaenge={name: ende for name in lehrgaenge},
+        )
+        assert ergebnis["Beförderung"] == erwartet
+        assert ergebnis["Beförderungs Datum"].date() == ende
 
 
 @pytest.mark.parametrize(
@@ -166,6 +221,24 @@ def test_bm_datum_ist_lehrgangsende():
         lehrgaenge={"Gruppenführer": dt.date(2026, 11, 20)},
     )
     assert ergebnis["Beförderungs Datum"] == dt.datetime(2026, 11, 20)
+
+
+@pytest.mark.parametrize(
+    "lehrgang, datum",
+    [
+        # Lehrgang nach der Wartezeit: Ende des Lehrgangs
+        (dt.date(2026, 11, 20), dt.date(2026, 11, 20)),
+        # Lehrgang während der Wartezeit: Ende der Wartezeit
+        (dt.date(2026, 3, 1), dt.date(2026, 6, 1)),
+    ],
+)
+def test_bm_ab_ofm_datum(lehrgang, datum):
+    ergebnis = vorschlag(
+        dienstgrad=("Oberfeuerwehrmann", dt.date(2025, 6, 1)),
+        lehrgaenge={"Gruppenführer": lehrgang},
+    )
+    assert ergebnis["Beförderung"] == "BM"
+    assert ergebnis["Beförderungs Datum"].date() == datum
 
 
 def test_sonst_gilt_das_befoerderungsdatum():

@@ -42,7 +42,7 @@ Der Teil der Dienstzeit vom 10. Geburtstag bis zum Tag vor dem 67. Geburtstag, o
 Der Tag, auf den sich Personalstand, aktueller Dienstgrad und Ehrungsvorschläge beziehen, üblicherweise der 31. Dezember.
 
 **Beförderungsdatum**:
-Der Tag, zu dem Lehrgänge und Zeit im Dienstgrad für einen Beförderungsvorschlag erfüllt sein müssen, üblicherweise der 1. Januar nach dem Auswertungstag.
+Das übliche Datum eines Beförderungsvorschlags, der 1. Januar nach dem Auswertungstag. Endet die Wartezeit oder ein Lehrgang erst danach, aber spätestens zur JHV, gilt dieses spätere Ende. Beim Feuerwehrmann oder bei der Feuerwehrfrau ist das Datum immer das Ende der sechs Monate. Beim Brandmeister oder bei der Brandmeisterin ist es das Ende des Gruppenführer-Lehrgangs, oder das Ende der Wartezeit, wenn der Lehrgang davor endet.
 
 **Jahreshauptversammlung (JHV)**:
-Die jährliche Versammlung, üblicherweise am letzten Samstag im Januar. Bis zu diesem Tag müssen die sechs Monate Mitgliedschaft vor der Beförderung zum Feuerwehrmann oder zur Feuerwehrfrau erreicht sein.
+Die jährliche Versammlung, üblicherweise am letzten Samstag im Januar. Bis zu diesem Tag müssen die sechs Monate Mitgliedschaft vor der Beförderung zum Feuerwehrmann oder zur Feuerwehrfrau und die Zeit im Dienstgrad erreicht und die Lehrgänge abgeschlossen sein.

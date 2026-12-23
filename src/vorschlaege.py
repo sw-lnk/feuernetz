@@ -6,6 +6,12 @@ Grundlage ist Anlage 1 der VOFF NRW von 2017 mit diesen Hamminkelner Ausnahmen:
 - StBI ist ab BI möglich.
 - Beim Übertritt aus der Jugendfeuerwehr entfällt die Wartezeit von sechs Monaten.
 
+Wartezeiten und Lehrgänge müssen bis zur JHV erfüllt sein. Das Datum des Vorschlags
+ist dann das Beförderungsdatum, oder das Ende von Wartezeit oder Lehrgang, wenn
+eines davon erst danach endet.
+Beim FFr/FM ist es immer das Ende der sechs Monate. Beim BM ist es das Ende des
+Gruppenführer-Lehrgangs, oder das Ende der Wartezeit, wenn der Lehrgang davor endet.
+
 Das Modul liest und schreibt keine Dateien. Die Entscheidung über Beförderungen
 und Ehrungen trifft die Wehrleitung.
 """
@@ -219,6 +225,14 @@ def ehrungsvorschlag(mitglied: Mitglied, auswertungstag: dt.date) -> str | None:
     return None
 
 
+def _datum_nach_wartezeit(wartezeit_ende: dt.date, stichtage: Stichtage) -> dt.date:
+    """Beförderungsdatum, oder das spätere Ende von Wartezeit oder Lehrgang.
+
+    Beide müssen bis zur JHV erfüllt sein, das prüft der Aufrufer.
+    """
+    return max(stichtage.befoerderungsdatum, wartezeit_ende)
+
+
 def _einstieg(
     mitglied: Mitglied, aktuell: Mitgliedschaft, stichtage: Stichtage
 ) -> tuple[str, dt.date] | None:
@@ -232,15 +246,10 @@ def _einstieg(
         return "FFr / FM", plus_jahre(mitglied.geburtsdatum, 18)
 
     beginn = [aktuell.start] + ([mitglied.ernennung] if mitglied.ernennung else [])
-    if any(plus_monate(b, 6) <= stichtage.jahreshauptversammlung for b in beginn):
-        if mitglied.ernennung:
-            return "FFr / FM", plus_monate(mitglied.ernennung, 6)
-        neuaufnahme = (
-            vorherige is None and aktuell.start.year == stichtage.auswertungstag.year
-        )
-        if neuaufnahme:
-            return "FFr / FM", plus_monate(aktuell.start, 6)
-        return "FFr / FM", stichtage.befoerderungsdatum
+    wartezeit_ende = min(plus_monate(b, 6) for b in beginn)
+    if wartezeit_ende <= stichtage.jahreshauptversammlung:
+        # Das Datum ist immer das Ende der Wartezeit, auch vor dem 1. Januar.
+        return "FFr / FM", wartezeit_ende
 
     if ohne_dienstgrad:
         return "FFrA / FMA", mitglied.eintritt_hamminkeln(aktuell)
@@ -266,19 +275,24 @@ def befoerderungsvorschlag(
         return None
 
     for regel in REGELN_EINSATZABTEILUNG:
+        # Befördert wird auf der JHV. Bis dahin müssen die Wartezeit erfüllt und
+        # die Lehrgänge abgeschlossen sein.
+        wartezeit_ende = plus_jahre(mitglied.ernennung, regel.jahre)
+        lehrgaenge_ende = max(
+            (mitglied.lehrgaenge.get(name, dt.date.max) for name in regel.lehrgaenge),
+            default=dt.date.min,
+        )
         if (
             mitglied.dienstgrad in regel.bisher
-            and plus_jahre(mitglied.ernennung, regel.jahre)
-            <= stichtage.befoerderungsdatum
-            and all(
-                mitglied.lehrgaenge.get(lehrgang, dt.date.max)
-                <= stichtage.befoerderungsdatum
-                for lehrgang in regel.lehrgaenge
-            )
+            and wartezeit_ende <= stichtage.jahreshauptversammlung
+            and lehrgaenge_ende <= stichtage.jahreshauptversammlung
         ):
             if regel.vorschlag == "BM":
-                return "BM", mitglied.lehrgaenge["Gruppenführer"]
-            return regel.vorschlag, stichtage.befoerderungsdatum
+                # Ende des Lehrgangs, oder das spätere Ende der Wartezeit
+                return "BM", max(lehrgaenge_ende, wartezeit_ende)
+            return regel.vorschlag, _datum_nach_wartezeit(
+                max(wartezeit_ende, lehrgaenge_ende), stichtage
+            )
     return None
 
 
