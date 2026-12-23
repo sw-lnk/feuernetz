@@ -14,6 +14,10 @@ _Vermeiden_: Einheit, HMM.2 (Funkkennung)
 Die Art der Zugehörigkeit eines Mitglieds, z. B. Einsatzabteilung, Unterstützungseinheit, Ehrenabteilung, Jugendfeuerwehr oder Kinderfeuerwehr.
 _Vermeiden_: Einheit
 
+**Unterstützungseinheit**:
+Die Abteilung für Mitglieder, die die Feuerwehr ohne Einsatzdienst unterstützen. Auch sie beginnen als Anwärterin oder Anwärter und werden nach der Probezeit Feuerwehrfrau oder Feuerwehrmann. Weitere Beförderungen sind nicht vorgesehen.
+_Vermeiden_: Unterstützungsabteilung
+
 **Einheit**:
 Die Bezeichnung aus FEUERnetz, die Abteilung und Ortsteil zusammenfasst, z. B. "Jugendfeuerwehr Dingden". Nur für diese Originalangabe verwenden.
 _Vermeiden_: Einheit als Kurzform für Löscheinheit oder Abteilung
@@ -23,6 +27,10 @@ _Vermeiden_: Einheit als Kurzform für Löscheinheit oder Abteilung
 **Beförderungsvorschlag**:
 Der Dienstgrad, für den ein Mitglied nach den Regeln in Frage kommt. Die Entscheidung trifft die Wehrleitung.
 _Vermeiden_: Beförderung (nur für die tatsächlich ausgesprochene)
+
+**Probezeit**:
+Die sechs Monate Mitgliedschaft als Anwärterin oder Anwärter vor der Beförderung zur Feuerwehrfrau oder zum Feuerwehrmann. Sie entfällt beim Übertritt aus der Jugendfeuerwehr.
+_Vermeiden_: Wartezeit (für die Zeit im Dienstgrad)
 
 **Ehrungsvorschlag**:
 Eine Ehrung des Landes oder des Verbands, für die ein Mitglied nach den Regeln in Frage kommt. Die Entscheidung trifft die Wehrleitung.

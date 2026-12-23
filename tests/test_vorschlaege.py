@@ -325,6 +325,31 @@ def test_uebertritt_aus_jugendfeuerwehr_ohne_wartezeit():
 def test_unterstuetzungseinheit_nur_bis_feuerwehrmann():
     rollen = [("Unterstützungseinheit Dingden", dt.date(2015, 1, 1), None)]
     assert vorschlag(rollen)["Beförderung"] == "FFr / FM"
+
+    # Anwärter nach der Probezeit, auch zum Tag der JHV
+    for beginn in (dt.date(2026, 3, 1), dt.date(2026, 7, 30)):
+        anwaerter = vorschlag(
+            [("Unterstützungseinheit Dingden", beginn, None)],
+            dienstgrad=("Feuerwehrmann-Anwärter", beginn),
+        )
+        assert anwaerter["Beförderung"] == "FFr / FM"
+    zu_frueh = dt.date(2026, 7, 31)
+    assert (
+        vorschlag(
+            [("Unterstützungseinheit Dingden", zu_frueh, None)],
+            dienstgrad=("Feuerwehrfrau-Anwärterin", zu_frueh),
+        )["Beförderung"]
+        is None
+    )
+
+    # Danach keine weitere Beförderung, auch nicht mit Lehrgängen
+    for dienstgrad in ("Feuerwehrfrau", "Oberfeuerwehrmann", "Oberbrandmeister"):
+        ergebnis = vorschlag(
+            rollen,
+            dienstgrad=(dienstgrad, FRUEH),
+            lehrgaenge={"Truppmann": FRUEH, "Truppführer": FRUEH},
+        )
+        assert ergebnis["Beförderung"] is None
     ergebnis = vorschlag(
         rollen, dienstgrad=("Feuerwehrmann", FRUEH), lehrgaenge={"Truppmann": FRUEH}
     )
