@@ -1,11 +1,15 @@
 import datetime as dt
 
+import matplotlib
+
 from src.einsatz import Einsatzauswertung
 from src.personal import Personalauswertung
 from src.utils import ordnerstruktur_erstellen
 from src.wasserentnahme import schreibe_karte
 
 if __name__ == "__main__":
+    # Grafiken werden nur gespeichert, nie in einem Fenster angezeigt.
+    matplotlib.use("Agg")
     ordnerstruktur_erstellen()
 
     if True:
