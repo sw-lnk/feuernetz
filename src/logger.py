@@ -34,7 +34,7 @@ def setup_logger(name):
         os.makedirs("logging", exist_ok=True)
         file_handler = RotatingFileHandler(
             os.path.join("logging", settings.LOG_FILE),
-            maxBytes=1024,
+            maxBytes=1_000_000,
             backupCount=3,
             mode="a",
             encoding="utf-8",
