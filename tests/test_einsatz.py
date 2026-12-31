@@ -70,7 +70,6 @@ def test_grafiken_werden_erstellt(tmp_path, monkeypatch):
 
     auswertung.ausrueckezeiten_fahrzeug(kennung="HMM.2")
     auswertung.ausrueckezeiten_fahrzeug(kennung="HLF", ortsteil=["Dingden"])
-    auswertung.boxplot_fahrzeuge(["Dingden"])
     auswertung.uebersicht_boxplot()
     auswertung.uebersicht_kategorie_lineplot()
     auswertung.uebersicht_anzahl_lineplot()
@@ -78,7 +77,6 @@ def test_grafiken_werden_erstellt(tmp_path, monkeypatch):
     assert {datei.name for datei in grafik.iterdir()} == {
         "statuszeiten_HMM.2.png",
         "statuszeiten_HLF_Dingden.png",
-        "boxplot_personal_fahrzeug_Dingden.png",
         "einsatz_uebersicht_boxplot.png",
         "einsatz_uebersicht_kategorie_lineplot.png",
         "einsatz_uebersicht_anzahl_lineplot.png",

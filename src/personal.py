@@ -26,8 +26,6 @@ logger = setup_logger(__name__)
 
 
 class Personalauswertung:
-    datums_format = settings.DATUM_FORMAT_TMJ  # "%d.%m.%Y"
-
     ortsteile = settings.ortsteile
     abteilungen = settings.abteilungen
     ehrung_verband = settings.ehrungen_verband
@@ -42,27 +40,6 @@ class Personalauswertung:
         self.datum_auswertung = dt.datetime.combine(
             date=datum_auswertung,
             time=dt.time.max,
-        )
-        self._datum_auswertung_min = dt.datetime.combine(
-            date=self.datum_auswertung.date(), time=dt.time.min
-        )
-
-        self.erster_tag_jahr = dt.datetime(  # noqa: DTZ001
-            year=self.datum_auswertung.year,
-            month=1,
-            day=1,
-        )
-
-        self.erster_tag_vorjahr = dt.datetime(  # noqa: DTZ001
-            year=self.datum_auswertung.year - 1,
-            month=1,
-            day=1,
-        )
-
-        self.letzter_tag_folgejahr = dt.datetime(  # noqa: DTZ001
-            year=self.datum_auswertung.year + 1,
-            month=12,
-            day=31,
         )
 
         self.jahr_jahreshauptversammlung = (
