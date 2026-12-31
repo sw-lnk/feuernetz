@@ -2,6 +2,8 @@ import datetime as dt
 import json
 import os
 import pathlib
+from concurrent.futures import ThreadPoolExecutor
+from functools import cached_property
 
 import polars as pl
 import seaborn as sns
@@ -71,7 +73,7 @@ class Einsatzauswertung:
         return df
 
     def einsatz_grunddaten(self) -> pl.DataFrame:
-        return self.lese_einsatz_grunddaten().with_columns(
+        return self.df_grunddaten.with_columns(
             pl.when(pl.col("Einsatzkategorie").is_in(settings.stichworte_brand))
             .then(pl.lit("Brand"))
             .when(pl.col("Einsatzkategorie").is_in(settings.stichworte_th))
@@ -135,12 +137,17 @@ class Einsatzauswertung:
 
         return df
 
-    def einsatz_details(self) -> pl.DataFrame:
+    @cached_property
+    def df_grunddaten(self) -> pl.DataFrame:
+        return self.lese_einsatz_grunddaten()
+
+    @cached_property
+    def df_details(self) -> pl.DataFrame:
         return self.lese_einsatz_details()
 
     def schreibe_einsatz_details_csv(self) -> None:
-        df_grund = self.lese_einsatz_grunddaten()
-        df = self.einsatz_details().filter(
+        df_grund = self.df_grunddaten
+        df = self.df_details.filter(
             pl.col("Einsatznummer").is_in(
                 df_grund.select("Einsatznummer").to_series().to_list()
             ),
@@ -154,7 +161,7 @@ class Einsatzauswertung:
         """Schreibe Daten für Berichte in Ausgabe-Ordner."""
         date_str_format = settings.DATUM_FORMAT_TMJ_Zeit  # "%d.%m.%Y %H:%M"
 
-        df_details = self.einsatz_details()
+        df_details = self.df_details
 
         col_selection = [
             "Einsatznummer",
@@ -181,7 +188,8 @@ class Einsatzauswertung:
             )
             .rename({"Einsatznummer": "ID", "Gesamtdauer": "Dauer ges. Stunden"})
             .write_csv(
-                file=os.path.join(settings.ORDNER_AUSGABE, "statuszeiten_gesamt.csv")
+                file=os.path.join(settings.ORDNER_AUSGABE, "statuszeiten_gesamt.csv"),
+                decimal_comma=True,
             )
         )
 
@@ -217,14 +225,15 @@ class Einsatzauswertung:
             and file.name.startswith("einsatzauswertung")
         ]
         # TODO: Fortschrittsbalken anzeigen.
-        for report in reports:
-            erstelle_bericht(report)
+        # Die Arbeit läuft in Typst und Ghostscript, deshalb genügen Threads.
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            list(pool.map(erstelle_bericht, reports))
 
     def boxplot_fahrzeuge(
         self, einheiten: list[str] | None = None, privat_fzg: bool = False
     ) -> plt.Axes:
 
-        df = self.einsatz_details()
+        df = self.df_details
         if not privat_fzg:
             df = df.filter(pl.col("Fahrzeug").str.contains("privat").not_())
         if einheiten is not None:
@@ -263,7 +272,7 @@ class Einsatzauswertung:
         x_tick_rotation: int = 90,
         privat_fzg: bool = False,
     ) -> None:
-        df_fzg = self.einsatz_details()
+        df_fzg = self.df_details
 
         if not privat_fzg:
             df_fzg = df_fzg.filter(pl.col("Fahrzeug").str.contains("privat").not_())
@@ -278,7 +287,7 @@ class Einsatzauswertung:
         if kennung:
             df_fzg = df_fzg.filter(pl.col("Fahrzeug").str.contains(kennung))
 
-        df_est = self.lese_einsatz_grunddaten().filter(
+        df_est = self.df_grunddaten.filter(
             pl.col("Einsatznummer").is_in(
                 df_fzg.select("Einsatznummer").to_series().to_list()
             ),
@@ -364,7 +373,7 @@ class Einsatzauswertung:
         plt.close()
 
     def uebersicht_boxplot(self, jahre: list[int] | None = None):
-        df = self.lese_einsatz_grunddaten().with_columns(
+        df = self.df_grunddaten.with_columns(
             pl.when(pl.col("Einsatzkategorie").is_in(settings.stichworte_brand))
             .then(pl.lit("Brand"))
             .when(pl.col("Einsatzkategorie").is_in(settings.stichworte_th))

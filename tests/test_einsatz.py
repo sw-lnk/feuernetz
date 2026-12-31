@@ -83,3 +83,41 @@ def test_grafiken_werden_erstellt(tmp_path, monkeypatch):
         "einsatz_uebersicht_kategorie_lineplot.png",
         "einsatz_uebersicht_anzahl_lineplot.png",
     }
+
+
+def test_statuszeiten_mit_dezimalkomma(tmp_path, monkeypatch):
+    monkeypatch.setattr(settings, "ORDNER_AUSGABE", str(tmp_path))
+    zeit = dt.datetime(2026, 1, 1, 12)
+    details = pl.DataFrame(
+        {
+            "Einsatznummer": [1],
+            "Fahrzeug": ["FL.HMM.2.HLF20.1"],
+            "Stichwort": ["Brand"],
+            "Alarm": [zeit],
+            "Diff. Alarm-S3 Min.": [4.5],
+            "Ausruecken S3": [zeit],
+            "Diff. S3-S4 Min.": [3.5],
+            "Eintreffen S4": [zeit],
+            "Ende S2": [zeit],
+            "Gesamtdauer": [1.5],
+        }
+    )
+    auswertung = Einsatzauswertung(ERSTER, LETZTER)
+    monkeypatch.setattr(auswertung, "lese_einsatz_details", lambda: details)
+    auswertung.schreibe_daten_bericht()
+
+    gesamt = (tmp_path / "statuszeiten_gesamt.csv").read_text(encoding="utf-8")
+    assert '"4,5"' in gesamt
+    assert gesamt == (tmp_path / "statuszeiten_HMM_2.csv").read_text(encoding="utf-8")
+
+
+def test_exporte_werden_nur_einmal_gelesen(monkeypatch):
+    aufrufe = []
+    auswertung = Einsatzauswertung(ERSTER, LETZTER)
+    for name in ("lese_einsatz_grunddaten", "lese_einsatz_details"):
+        monkeypatch.setattr(
+            auswertung, name, lambda name=name: aufrufe.append(name) or pl.DataFrame()
+        )
+    for _ in range(2):
+        _ = auswertung.df_grunddaten, auswertung.df_details
+    assert aufrufe == ["lese_einsatz_grunddaten", "lese_einsatz_details"]
